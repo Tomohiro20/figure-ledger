@@ -656,6 +656,41 @@
 
   /* ---------- diary page ---------- */
   .diary-page { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  /* この日の記録：狭い画面では本文の上に折りたたみ、広い画面では右の列に常時表示 */
+  .diary-day { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--bg); padding: 10px 14px; }
+  .dd-head { display: flex; align-items: center; gap: 8px; }
+  .dd-toggle {
+    appearance: none; background: transparent; border: 0; padding: 0; cursor: pointer; font-family: inherit; color: var(--text);
+    display: flex; align-items: center; gap: 2px; flex: 1; min-width: 0; text-align: left;
+  }
+  .dd-toggle h3 { font-size: 14px; }
+  .dd-count { font-size: 12px; color: var(--text-tertiary); margin-left: 8px; font-variant-numeric: tabular-nums; }
+  .dd-open { flex: none; font-size: 12px; padding: 4px 9px; }
+  .dd-body { display: none; margin-top: 10px; }
+  .diary-day.open .dd-body { display: block; }
+  .dd-list { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; gap: 5px 8px; align-items: baseline; font-size: 12.5px; margin-bottom: 12px; }
+  .dd-time { font-variant-numeric: tabular-nums; color: var(--text-secondary); white-space: nowrap; }
+  .dd-list .rn::before { margin-right: 0; }
+  .dd-name { min-width: 0; overflow-wrap: anywhere; }
+  .dd-key {
+    display: inline-block; font-size: 11px; font-weight: 600; border: 1px solid var(--border-strong);
+    border-radius: 3px; padding: 0 4px; margin-right: 5px;
+  }
+  .dd-done { font-size: 12px; color: var(--text-secondary); text-align: center; min-width: 1em; }
+  .diary-day h4 { font-size: 12px; font-weight: 600; color: var(--text-secondary); margin: 14px 0 6px; }
+  .dd-tasks { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 8px; align-items: baseline; font-size: 12.5px; }
+  .dd-empty { font-size: 12.5px; color: var(--text-tertiary); margin: 0; }
+  @media (min-width: 1100px) {
+    .diary-page { display: grid; grid-template-columns: minmax(0, 1fr) 320px; column-gap: 24px; row-gap: 16px; max-width: 1104px; align-items: start; }
+    .diary-page > * { grid-column: 1; min-width: 0; }
+    .diary-page > .diary-day {
+      grid-column: 2; grid-row: 1 / span 12; position: sticky; top: 16px;
+      max-height: calc(100vh - 32px); overflow-y: auto;
+    }
+    .diary-day .dd-body { display: block; }
+    .dd-toggle { cursor: default; }
+    .dd-toggle .tk-caret { display: none; }
+  }
   .diary-nav { display: flex; align-items: center; gap: 8px; }
   .diary-nav .arrow { width: 32px; height: 32px; font-size: 17px; line-height: 1; padding: 0; }
   .diary-nav #diary-range { font-size: 16px; font-weight: 600; margin-left: 6px; }
@@ -2470,9 +2505,9 @@
     }
     return out;
   }
-  function quadSummaryHtml() {
-    if (state.ui.view !== "day") return "";
-    var date = state.ui.anchor, q = dayQuadMinutes(date);
+  // 帯グラフ＋領域ごとの行。日ビューの「今日の時間配分」と、日記ページの「この日の記録」で共用
+  function quadRowsHtml(date, emptyHtml) {
+    var q = dayQuadMinutes(date);
     var tot = q[1] + q[2] + q[3] + q[4];
     var seg = [1, 2, 3, 4].map(function (i) {
       return q[i] ? '<i class="q' + i + '" style="width:' + (q[i] / tot * 100).toFixed(1) + '%"></i>' : "";
@@ -2482,12 +2517,16 @@
         '<span class="qd">' + esc(QUAD[i][1]) + '</span>' +
         '<span class="qm">' + (q[i] ? fmtDur(q[i]) : "—") + '</span>';
     }).join("");
-    var stMin = habitFor(date).st;
-    return '<div class="quad-summary"><h3>今日の時間配分（7つの習慣）</h3>' +
-      (tot ? '<div class="qbar">' + seg + '</div>' : '<p class="quad-note">枠を置くと領域ごとの配分が出ます。</p>') +
+    return (tot ? '<div class="qbar">' + seg + '</div>' : (emptyHtml || "")) +
       '<div class="qrows">' + rows +
       (q[0] ? '<span class="rn q0">' + QUAD[0][0] + '</span><span class="qd">' + (q.sleep ? "うち睡眠 " + fmtDur(q.sleep) : esc(QUAD[0][1])) + '</span><span class="qm">' + fmtDur(q[0]) + '</span>' : "") +
-      '</div>' +
+      '</div>';
+  }
+  function quadSummaryHtml() {
+    if (state.ui.view !== "day") return "";
+    var date = state.ui.anchor, stMin = habitFor(date).st;
+    return '<div class="quad-summary"><h3>今日の時間配分（7つの習慣）</h3>' +
+      quadRowsHtml(date, '<p class="quad-note">枠を置くと領域ごとの配分が出ます。</p>') +
       (stMin ? '<p class="quad-note">今日のスクリーンタイム：<b>' + fmtDur(stMin) + '</b></p>' : '') + '</div>';
   }
   function taskCellsForDate(date) {
@@ -3086,6 +3125,34 @@
       '<span class="st-in"><input type="number" id="st-h" min="0" max="24" inputmode="numeric" value="' + h + '" placeholder="0" />時間' +
       '<input type="number" id="st-m" min="0" max="59" inputmode="numeric" value="' + m + '" placeholder="0" />分</span></div></div>';
   }
+  // 日記を書きながら見るための、その日の予定枠・時間配分・タスクの一覧（読むだけ。編集は日ビューで）
+  function diaryDayHtml(date) {
+    var blocks = blocksForDate(date);
+    var tasks = state.data.tasks.filter(function (t) { return t.date && t.date <= date && taskSpanEnd(t) >= date; });
+    var rows = blocks.map(function (b) {
+      var lab = b.figId ? figLabel(b.figId) : "";
+      var name = b.title || (b.figId ? figCaption(b.figId) : "") || "（無題）";
+      return '<span class="dd-time">' + esc(b.start) + '–' + esc(b.end) + '</span>' +
+        '<span class="rn q' + quadOf(b) + '"></span>' +
+        '<span class="dd-name">' + (lab ? '<span class="dd-key">' + esc(lab) + '</span>' : '') + esc(name) + '</span>' +
+        '<span class="dd-done">' + (b.done ? "✓" : "") + '</span>';
+    }).join("");
+    var trows = tasks.map(function (t) {
+      var lab = t.figId ? figLabel(t.figId) : "";
+      return '<span class="dd-done">' + (t.status === "done" ? "✓" : "・") + '</span>' +
+        '<span class="dd-name">' + (lab ? '<span class="dd-key">' + esc(lab) + '</span>' : '') + esc(t.name || "（無題）") + '</span>';
+    }).join("");
+    var open = !!state.ui.diaryDayOpen;
+    return '<aside class="diary-day' + (open ? " open" : "") + '" id="diary-day">' +
+      '<div class="dd-head"><button class="dd-toggle" data-ddtoggle="1" aria-expanded="' + open + '">' +
+      '<span class="tk-caret">' + (open ? "▾" : "▸") + '</span><h3>この日の記録</h3>' +
+      '<span class="dd-count">枠 ' + blocks.length + (tasks.length ? '・タスク ' + tasks.length : '') + '</span></button>' +
+      '<button class="ghost dd-open" data-ddopen="1">日ビューで開く</button></div>' +
+      '<div class="dd-body">' +
+      (blocks.length ? '<div class="dd-list">' + rows + '</div>' + quadRowsHtml(date) : '<p class="dd-empty">予定枠はありません</p>') +
+      (tasks.length ? '<h4>タスク</h4><div class="dd-tasks">' + trows + '</div>' : '') +
+      '</div></aside>';
+  }
   function renderDiary() {
     var date = state.ui.diaryDate || todayYmd();
     var ent = state.data.diary[date] || { body: "", mood: null };
@@ -3121,6 +3188,7 @@
       '<div class="checklist">' + checks + '</div></div>' +
 
       '<div class="mood-row" id="mood-row">' + moodBtns + '</div>' +
+      diaryDayHtml(date) +
       '<textarea class="diary-body" id="diary-body" placeholder="今日したこと・考えたこと・反省。&#10;毎晩ここで1日を振り返る（ミッション：誠実であること）。">' + esc(ent.body) + '</textarea>' +
       '<div class="diary-body-row"><p class="diary-hint">自動保存（この端末）</p>' +
       '<button class="btn primary te-done" id="diary-done">完了</button></div>' +
@@ -3593,6 +3661,23 @@
       if ((ent.body || "").trim() || ent.mood) state.data.diary[date] = ent;
       else delete state.data.diary[date];
       save(); renderDiary();
+      return;
+    }
+    var ddt = e.target.closest("[data-ddtoggle]");
+    if (ddt) {
+      // 本文を書いている途中でも入力欄を作り直さないよう、その場でクラスだけ切り替える
+      state.ui.diaryDayOpen = !state.ui.diaryDayOpen; saveUi();
+      var dd = document.getElementById("diary-day");
+      dd.classList.toggle("open", state.ui.diaryDayOpen);
+      ddt.setAttribute("aria-expanded", String(state.ui.diaryDayOpen));
+      ddt.querySelector(".tk-caret").textContent = state.ui.diaryDayOpen ? "▾" : "▸";
+      return;
+    }
+    if (e.target.closest("[data-ddopen]")) {
+      flushDiaryBody();
+      state.ui.page = "calendar"; state.ui.view = "day";
+      state.ui.anchor = state.ui.selectedDate = state.ui.diaryDate || todayYmd();
+      saveUi(); render();
       return;
     }
     var dn = e.target.closest("[data-dnav]");
