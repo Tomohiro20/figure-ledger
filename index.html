@@ -151,6 +151,43 @@
   .nav .arrow { width: 32px; height: 32px; font-size: 17px; line-height: 1; }
   #today-btn { font-size: 13.5px; font-weight: 500; padding: 6px 13px; }
   #range-label { font-size: 15px; font-weight: 600; margin-left: 8px; }
+
+  /* 月ビュー（Google カレンダー風） */
+  .mcal { border: 1px solid var(--border); border-radius: 4px; overflow: hidden; background: var(--bg); }
+  .mcal-head { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-bottom: 1px solid var(--border); }
+  .mcal-head div { text-align: center; font-size: 12px; padding: 6px 0; color: var(--text-secondary); }
+  .mcal-head div.wknd { font-weight: 700; }
+  .mcal-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: 26px repeat(4, auto) 1fr; min-height: 112px; border-bottom: 1px solid var(--border); row-gap: 2px; padding-bottom: 4px; }
+  .mcal-week:last-child { border-bottom: 0; }
+  .mcal-day { grid-row: 1 / -1; position: relative; border-left: 1px solid var(--border); cursor: pointer; min-width: 0; margin-bottom: -4px; }
+  .mcal-day:first-child { border-left: 0; }
+  .mcal-day:hover { background: var(--bg-hover); }
+  .mcal-day.wknd { background: var(--bg-subtle); }
+  .mcal-day.other .mcal-num { opacity: .45; }
+  .mcal-day.sel { background: color-mix(in srgb, var(--accent) 9%, var(--bg)); }
+  .mcal-num { display: inline-block; margin: 4px 0 0 6px; font-size: 12px; font-weight: 600; min-width: 20px; height: 20px; line-height: 20px; text-align: center; border-radius: 10px; }
+  .mcal-day.today .mcal-num { background: var(--accent); color: #fff; padding: 0 5px; }
+  .mcal-add { position: absolute; top: 3px; right: 4px; width: 20px; height: 20px; border: 0; border-radius: 4px; background: transparent; color: var(--text-secondary); font-size: 15px; line-height: 1; cursor: pointer; opacity: 0; font-family: inherit; }
+  .mcal-day:hover .mcal-add, .mcal-add:focus-visible { opacity: 1; }
+  .mcal-add:hover { background: var(--border); }
+  .mcal-bar { position: relative; z-index: 1; min-width: 0; margin: 0 3px; height: 20px; padding: 0 6px; border: 0; border-left: 3px solid var(--kc, var(--border-strong)); border-radius: 3px;
+    background: color-mix(in srgb, var(--kc, var(--text)) 16%, var(--bg)); color: var(--text); font: inherit; font-size: 12px; text-align: left;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+  .mcal-bar:hover { filter: brightness(0.96); }
+  .mcal-bar.cont-l { border-left-width: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; margin-left: 0; }
+  .mcal-bar.cont-r { border-top-right-radius: 0; border-bottom-right-radius: 0; margin-right: 0; }
+  .mcal-bar.done { text-decoration: line-through; opacity: .55; }
+  .mcal-bar.slip { color: var(--slip); font-weight: 700; box-shadow: inset 0 0 0 1px var(--slip); }
+  .mcal-bar.sel { box-shadow: inset 0 0 0 2px var(--accent); }
+  .mcal-key { font-weight: 700; margin-right: 4px; font-size: 11px; }
+  .mcal-more { position: relative; z-index: 1; margin: 0 3px; border: 0; background: transparent; color: var(--text-secondary); font: inherit; font-size: 11.5px; font-weight: 600; text-align: left; padding: 0 6px; cursor: pointer; }
+  .mcal-more:hover { text-decoration: underline; }
+  @media (max-width: 700px) {
+    .mcal-week { min-height: 84px; }
+    .mcal-bar { font-size: 10.5px; padding: 0 3px; margin: 0 1px; height: 18px; }
+    .mcal-key { display: none; }
+    .mcal-num { margin-left: 3px; font-size: 11px; }
+  }
   .legend { display: flex; gap: 20px; flex-wrap: wrap; margin: 0 0 14px; font-size: 13px; color: var(--text-secondary); }
   .legend span { display: inline-flex; align-items: center; gap: 7px; }
   .sw { width: 15px; height: 15px; border-radius: 3px; display: inline-block; flex: none; }
@@ -1149,7 +1186,7 @@
     <ol>
       <li>タスクが1件も無いセルは空欄、未完了のタスクがあれば <b>・（計画）</b>、完了していれば <b>✓</b>。週ビューではタスク名も途中まで表示され、左端の色バーは<b>作業区分</b>の色（タスクDBの色分けと共通）です。</li>
       <li>予定日を過ぎても完了していないタスクは <b>！（赤・期限切れ）</b> になります。ここが繰り越し候補。</li>
-      <li>週ビューで1セルに複数タスクがあるときは、セルがその分だけ縦に伸びてタスク名が1件ずつ並びます。それぞれクリックすればそのタスクの詳細が直接開きます（月ビューは幅が狭いため件数の数字のまま。クリックすると右パネルにその日・その図のタスク一覧が出ます）。</li>
+      <li>週ビューで1セルに複数タスクがあるときは、セルがその分だけ縦に伸びてタスク名が1件ずつ並びます。それぞれクリックすればそのタスクの詳細が直接開きます。</li>
     </ol>
 
     <h3>図ごとのメモ</h3>
@@ -1165,7 +1202,8 @@
     <h3>ビューの使い分け</h3>
     <p><b>日</b>＝1日の時間割。<b>週</b>＝日々の記録。<b>月</b>＝1ヶ月でどの図にどれだけタスクを積んだかの俯瞰。<b>年</b>＝12ヶ月×図で、どの月にどの図を仕上げるかの計画（青枠のセル＝その図の目標月）。年ビューのセルをクリックするとその月へ移動します。</p>
     <p>論文・タスク分類の見出し行にある <b>＋／−</b> ボタンで、その中の図・項目の行をまとめて折りたたみ／展開できます（行が増えて見づらいときに）。</p>
-    <p>週・月ビューは、研究の図の行も「タスク分類」タブで作った項目の行も<b>全く同じ操作</b>です。セルをクリック／ドラッグしてタスクを作り、右パネルでタップして詳細編集・完了操作ができます。</p>
+    <p>週ビューは、研究の図の行も「タスク分類」タブで作った項目の行も<b>全く同じ操作</b>です。セルをクリック／ドラッグしてタスクを作り、右パネルでタップして詳細編集・完了操作ができます。</p>
+    <p><b>月ビュー</b>は Google カレンダーのような普通の月カレンダーです。その日に懸かるタスクを作業区分の色の帯で表示し、複数日のタスクは横に伸びます。帯をクリックで詳細、日付のマスをクリックでその日のタスク一覧、マス右上の「+」でその日にタスクを追加（対象は詳細で設定）。</p>
 
     <h3>1日の予定（日ビュー）</h3>
     <p>Google カレンダーのような時間割です。PC は<b>空いている所を縦にドラッグ</b>、スマホは<b>空いている所をタップ</b>すると予定枠ができ（右パネルで内容と対象（図・タスク分類の項目）を設定）。枠は<b>ドラッグで移動</b>、<b>上下の端をドラッグで長さ変更</b>。枠の右上の丸をタップすると「実施済み」。スマホではタイムラインの空白を上下スワイプでスクロールできます。タスクから「日ビューに置く」で作った枠は、実施済みにすると<b>そのタスクも完了</b>になります。右パネルの「日付」欄に別の日を入力すると、作り直さずにその枠ごと別の日へ移動できます（日ビューもその日へ追従）。</p>
@@ -2005,7 +2043,7 @@
     }
     clearInterval(state._nowTimer);
     if (!isDay) state._dayScrollFor = null;
-    $("#legend").style.display = (isYear || isDay) ? "none" : "flex";
+    $("#legend").style.display = (isYear || isDay || ui.view === "month") ? "none" : "flex";
     $("#cal-body").classList.toggle("no-log", isYear);
     $("#log-col").hidden = isYear;
     renderRangeLabel();
@@ -2135,7 +2173,63 @@
     return "span-mid";
   }
 
+
+  // 月ビュー：Google カレンダーのような 7列×週 のカレンダー。その日に懸かるタスクを帯で並べる（複数日は横に伸ばす）
+  var MCAL_LANES = 4; // 1週あたりに並べる帯の段数。あふれた分は日ごとに「+N件」
+  function renderMonthCal() {
+    var ui = state.ui, a = parseYmd(ui.anchor), today = todayYmd(), sel = ui.selectedDate;
+    var first = new Date(a.getFullYear(), a.getMonth(), 1), last = new Date(a.getFullYear(), a.getMonth() + 1, 0);
+    var start = startOfWeek(first), weeks = [];
+    for (var w = start; w <= last; w = addDays(w, 7)) weeks.push(w);
+    var dated = state.data.tasks.filter(function (t) { return t.date; });
+    var html = '<div class="mcal"><div class="mcal-head">' +
+      WD.map(function (x, i) { return '<div' + (i >= 5 ? ' class="wknd"' : '') + '>' + x + '</div>'; }).join("") + '</div>';
+    weeks.forEach(function (ws) {
+      var wsDs = ymd(ws), weDs = ymd(addDays(ws, 6));
+      var list = dated.filter(function (t) { return t.date <= weDs && taskSpanEnd(t) >= wsDs; });
+      list.sort(function (x, y) {
+        return x.date < y.date ? -1 : x.date > y.date ? 1 : (taskSpanEnd(y) > taskSpanEnd(x) ? 1 : taskSpanEnd(y) < taskSpanEnd(x) ? -1 : 0);
+      });
+      var lanes = [], bars = "", more = [0, 0, 0, 0, 0, 0, 0];
+      list.forEach(function (t) {
+        var sd = t.date < wsDs ? wsDs : t.date, ed = taskSpanEnd(t) > weDs ? weDs : taskSpanEnd(t);
+        var c0 = Math.round((parseYmd(sd) - ws) / 864e5), c1 = Math.round((parseYmd(ed) - ws) / 864e5);
+        var lane = 0;
+        while (lanes[lane] != null && lanes[lane] >= c0) lane++;
+        if (lane >= MCAL_LANES) { for (var c = c0; c <= c1; c++) more[c]++; return; }
+        lanes[lane] = c1;
+        var cls = ["mcal-bar"];
+        if (t.status === "done") cls.push("done");
+        else if (taskSpanEnd(t) < today) cls.push("slip");
+        if (t.date < wsDs) cls.push("cont-l");
+        if (taskSpanEnd(t) > weDs) cls.push("cont-r");
+        if (ui.taskSel === t.id) cls.push("sel");
+        var kc = tagColor("kind", t.kind), style = "grid-column:" + (c0 + 1) + " / " + (c1 + 2) + ";grid-row:" + (lane + 2) + ";";
+        if (/^#[0-9a-fA-F]{6}$/.test(kc || "")) style += "--kc:" + kc + ";";
+        var lab = t.figId ? figLabel(t.figId) : "";
+        bars += '<button class="' + cls.join(" ") + '" data-mtask="' + t.id + '" style="' + style + '" title="' +
+          esc((lab ? lab + " " : "") + t.name + (t.kind ? "（" + t.kind + "）" : "")) + '">' +
+          (lab ? '<span class="mcal-key">' + esc(lab) + '</span>' : '') + esc(t.name) + '</button>';
+      });
+      var cells = "";
+      for (var i = 0; i < 7; i++) {
+        var d = addDays(ws, i), ds = ymd(d), c = ["mcal-day"];
+        if (d.getMonth() !== a.getMonth()) c.push("other");
+        if (i >= 5) c.push("wknd");
+        if (ds === today) c.push("today");
+        if (ds === sel) c.push("sel");
+        cells += '<div class="' + c.join(" ") + '" data-mday="' + ds + '" style="grid-column:' + (i + 1) + '">' +
+          '<span class="mcal-num">' + (d.getDate() === 1 ? (d.getMonth() + 1) + "/" : "") + d.getDate() + '</span>' +
+          '<button class="mcal-add" data-madd="' + ds + '" title="この日にタスクを追加" aria-label="' + ds + ' にタスクを追加">+</button></div>';
+        if (more[i]) cells += '<button class="mcal-more" data-mday="' + ds + '" style="grid-column:' + (i + 1) + ';grid-row:' + (MCAL_LANES + 2) + '">+' + more[i] + '件</button>';
+      }
+      html += '<div class="mcal-week">' + cells + bars + '</div>';
+    });
+    html += '</div>';
+    $("#grid-wrap").innerHTML = html;
+  }
   function renderDayGrid() {
+    if (state.ui.view === "month") return renderMonthCal();
     var ui = state.ui, days = daysForView(), today = todayYmd(), sel = ui.selectedDate;
     var gw = document.getElementById("grid-wrap");
     var prevScroll = gw ? gw.scrollLeft : 0;
@@ -2537,13 +2631,15 @@
         if (list.length) out.push({ fig: f, list: list });
       });
     });
+    var loose = state.data.tasks.filter(function (t) { return !findFig(t.figId) && t.date && t.date <= date && date <= taskSpanEnd(t); });
+    if (loose.length) out.push({ fig: null, list: loose });
     return out;
   }
   function calTaskSectionHtml(date) {
     var groups = taskCellsForDate(date);
     if (!groups.length) return "";
     var body = groups.map(function (g) {
-      return '<tr class="tk-grouphead"><td colspan="8">' + esc(figLabel(g.fig.id)) + ' ' + esc(g.fig.caption) + '</td></tr>' +
+      return '<tr class="tk-grouphead"><td colspan="8">' + (g.fig ? esc(figLabel(g.fig.id)) + ' ' + esc(g.fig.caption) : '（対象なし）') + '</td></tr>' +
         g.list.map(taskRowHtml).join("");
     }).join("");
     return '<div class="cal-tasks log-section"><h3 class="cal-tasks-h">この日のタスク</h3>' +
@@ -3304,6 +3400,30 @@
   });
 
   $("#grid-wrap").addEventListener("click", function (e) {
+    var mt = e.target.closest("[data-mtask]");
+    if (mt) {
+      var mtt = findTask(mt.dataset.mtask); if (!mtt) return;
+      var md = mt.closest(".mcal-week"), ds0 = mtt.date;
+      // 帯のうちクリックした位置の日を選ぶ（複数日タスクでも、その日のパネルに出る）
+      if (md) {
+        var r = md.getBoundingClientRect(), col = Math.min(6, Math.max(0, Math.floor((e.clientX - r.left) / (r.width / 7))));
+        var cd = md.querySelector('.mcal-day[style*="grid-column:' + (col + 1) + '"]');
+        if (cd && cd.dataset.mday >= mtt.date && cd.dataset.mday <= taskSpanEnd(mtt)) ds0 = cd.dataset.mday;
+      }
+      state.ui.selectedDate = ds0; state.ui.taskSel = mtt.id; saveUi();
+      renderDayGrid(); renderLog(); scrollLogIntoView();
+      return;
+    }
+    var ma = e.target.closest("[data-madd]");
+    if (ma) {
+      var nt = { id: uid(), name: "新しいタスク", status: "today", kind: "", date: ma.dataset.madd, end: ma.dataset.madd, paperId: "", figId: "", parentId: "", someday: false };
+      state.data.tasks.unshift(nt);
+      state.ui.selectedDate = nt.date; state.ui.taskSel = nt.id;
+      save(); saveUi(); renderDayGrid(); renderLog(); focusLogTaskName(); scrollLogIntoView();
+      return;
+    }
+    var mday = e.target.closest("[data-mday]");
+    if (mday) { selectDate(mday.dataset.mday); return; }
     var pr = e.target.closest("tr.prow");
     if (pr) { togglePaperCollapse(pr.dataset.pid); renderCalendar(); return; }
     if (e.target.closest(".taskcell")) return;
